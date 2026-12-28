@@ -61,3 +61,18 @@ for (a in c(0.2, 0.5, 0.8)) {
 }
 write.csv(journal, "journal_graphe.csv", row.names = FALSE)
 journal[order(-journal$ndcg), ]
+for (a in c(0.8, 0.9, 0.95)) {
+  R <- marche(a)
+  for (beta in c(0.4, 0.6, 0.8)) {
+    if (a == 0.8 && beta == 0.4) next
+    r <- evaluer(R, beta)
+    ligne <- data.frame(retour = a, beta = beta, t(colMeans(r)))
+    journal <- rbind(journal, ligne)
+    if (ligne$ndcg > meilleur) {
+      meilleur <- ligne$ndcg
+      saveRDS(r, "data/res_graphe.rds")
+    }
+  }
+}
+write.csv(journal, "journal_graphe.csv", row.names = FALSE)
+head(journal[order(-journal$ndcg), ])
