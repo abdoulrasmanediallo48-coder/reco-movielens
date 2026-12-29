@@ -33,7 +33,8 @@ for (k in c(0, 1, 3, 5, 10)) {
     sum(bon / log2(2:11)) / sum(1 / log2(1 + seq_len(min(length(aimes[[i]]), 10))))
   })
   cat("films connus:", k, " ndcg:", round(mean(x), 3), "\n")
-}
+  write.table(data.frame(films_connus = k, ndcg = mean(x)), "journal_froid.csv",
+              sep = ",", row.names = FALSE, col.names = k == 0, append = k > 0)}
 
 nouveaux <- setdiff(valid$movieId, train$movieId)
 mv <- fread("ml-32m/movies.csv")
@@ -58,3 +59,6 @@ res <- lapply(u, function(i) {
 r <- unlist(res)
 c(nouveaux_films = length(nouveaux), utilisateurs = length(r),
   recall = mean(r), hasard = 10 / length(nouveaux))
+write.csv(data.frame(nouveaux_films = length(nouveaux), utilisateurs = length(r),
+                     recall = mean(r), hasard = 10 / length(nouveaux)),
+          "journal_froid_films.csv", row.names = FALSE)
