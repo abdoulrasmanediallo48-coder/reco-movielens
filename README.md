@@ -1,34 +1,50 @@
-# Projet Data Mining – Système de recommandation MovieLens
+# Système de recommandation de films (MovieLens 32M)
 
-## Objectif
-Construire et évaluer un système de recommandation de films à partir du jeu de données MovieLens 32M.
+Projet 15, Data Mining et Machine Learning, Master 2 Ingénierie Statistique et Économie, 2026-2027.
 
-## Données et échantillonnage
-- Échantillon reproductible (set.seed(2026)) de 5 000 utilisateurs actifs.
-- Critères : au moins 20 notes avant la coupure et activité dans l'année précédant la coupure.
-- Taille finale : 1 515 658 notes (data/echantillon.csv).
-- Coupure temporelle au quantile 70 % (data/coupure.rds) séparant passé (entraînement/validation) et futur (test) pour éviter toute fuite de données.
+Application en ligne : https://abdoulrasmane.shinyapps.io/reco-movielens/
 
-## Organisation des scripts
-- 01_echantillon.R : préparation et échantillonnage.
-- 02_popularite.R : modèle de référence (baseline popularité) + bootstrap.
-- 03_voisins.R : filtrage collaboratif item-based (films voisins, k = 20, 50, 100).
-- 04_comparaison.R : comparaison des modèles.
-- 05_factorisation.R et 06_comparaison_factorisation.R : modèles de factorisation matricielle et comparaison.
+## Installation et exécution
 
-## Résultats principaux (Recall@10 / NDCG@10)
+1. Installer R 4.6 et ouvrir `reco-movielens.Rproj`.
+2. Restaurer les packages : `renv::restore()`
+3. Tout relancer : `source("run.R")`
+
+`run.R` télécharge MovieLens 32M (239 Mo) s'il est absent, puis exécute les scripts 01 à 14. Le projet a été exécuté sur un ordinateur portable de 4 Go de RAM.
+
+## Structure
+
+| Fichier | Rôle |
+|---|---|
+| `01_echantillon.R` | Échantillon de 5 000 utilisateurs et date de coupure |
+| `02` à `04` | Popularité, films voisins et comparaison |
+| `05` à `08` | Factorisation, hybride avec les genres, graphe |
+| `09` à `11` | Diversité, analyse des erreurs, démarrage à froid |
+| `12_explication.R` | SHAP, importance et dépendances partielles |
+| `13_test_final.R` | Évaluation finale sur la période de test |
+| `14_preparer_app.R`, `app/` | Application Shiny |
+| `journal_*.csv` | Journaux des essais |
+
+## Protocole
+
+Découpage temporel : les 70 % de notes les plus anciennes (dans MovieLens 32M) servent à l'apprentissage, puis les notes restantes de l'échantillon sont partagées en validation et test. Une note d'au moins 4 compte comme un film aimé. Les réglages sont choisis sur la validation ; les modèles réapprennent ensuite sur apprentissage et validation avant le test.
+
+## Résultats sur le test
+
 | Modèle | Recall@10 | NDCG@10 |
-|---|---:|---:|
-| Baseline popularité | 0,0352 | 0,1023 |
-| Films voisins (k = 20) | 0,0519 | 0,1404 |
-| Films voisins (k = 50) | 0,0486 | 0,1382 |
-| Films voisins (k = 100) | 0,0490 | 0,1398 |
+|---|---|---|
+| Popularité | 0,031 | 0,127 |
+| Films voisins | 0,047 | 0,167 |
+| Factorisation | 0,052 | 0,186 |
+| Hybride | 0,051 | 0,186 |
+| Graphe | 0,050 | 0,172 |
 
-Le modèle des films voisins avec k = 20 améliore le Recall@10 de +47 % et le NDCG@10 de +37 % par rapport à la popularité.
+La factorisation est meilleure que les films voisins. L'hybride n'apporte pas de gain démontré.
 
-## Références
-- Harper, F. M., & Konstan, J. A. (2015). The MovieLens Datasets: History and Context. ACM TiiS.
-- Meng, Z. et al. (2020). Exploring Data Splitting Strategies for the Evaluation of Recommendation Models. RecSys.
-- Herlocker, J. L. et al. (2004). Evaluating Collaborative Filtering Recommender Systems. ACM TOIS.
-- Sarwar, B. et al. (2001). Item-based Collaborative Filtering Recommendation Algorithms. WWW.
-- Koren, Y., Bell, R., & Volinsky, C. (2009). Matrix Factorization Techniques for Recommender Systems. Computer.
+## Données
+
+MovieLens 32M, GroupLens (https://grouplens.org/datasets/movielens/). Les données ne sont pas redistribuées dans ce dépôt ; voir leur licence dans le README de GroupLens. Référence : F. M. Harper et J. A. Konstan (2015), *The MovieLens Datasets: History and Context*, ACM TiiS.
+
+## Usage de l'IA générative
+
+Claude (Anthropic) a aidé à écrire et expliquer le code. La déclaration détaillée figure en annexe du rapport.
