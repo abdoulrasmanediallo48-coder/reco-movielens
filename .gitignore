@@ -5,3 +5,5 @@
 ml-32m/
 *.zip
 data/
+
+app/modele.rds
